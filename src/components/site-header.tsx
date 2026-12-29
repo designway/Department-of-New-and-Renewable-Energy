@@ -55,7 +55,7 @@ export async function SiteHeader() {
       </div>
 
       <nav className="border-t hidden md:block">
-        <div className="container flex h-11 items-center gap-1 text-sm">
+        <div className="container flex min-h-11 flex-wrap items-center gap-1 text-sm">
           {nav.map((item) => (
             <Link
               key={item.href}

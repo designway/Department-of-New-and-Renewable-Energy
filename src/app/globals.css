@@ -50,48 +50,91 @@
   .gov-stripe {
     background: linear-gradient(90deg, hsl(28 94% 52%) 0%, hsl(28 94% 52%) 33%, white 33%, white 66%, hsl(152 60% 36%) 66%, hsl(152 60% 36%) 100%);
   }
+}
 
-  @keyframes float-y {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+/* Motion. The still page is the normal state: motion starts only on a screen, and only if the visitor allows it. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Hero scene. --at is the start time of an element. */
+  .hero-sunrise { animation: hero-sunrise 1.8s cubic-bezier(0.25, 1, 0.5, 1) backwards; }
+  .hero-glow { animation: hero-glow 6s ease-in-out infinite alternate; }
+  .hero-rays { animation: hero-turn 90s linear infinite; }
+  .hero-grow { animation: hero-grow 0.9s cubic-bezier(0.25, 1, 0.5, 1) var(--at) backwards; }
+  .hero-pop { animation: hero-pop 0.6s cubic-bezier(0.25, 1, 0.5, 1) var(--at) backwards; }
+  /* The wind picks up: a third of a turn with the speed of the full turn at its end, so that the join is not visible. */
+  .hero-blades {
+    animation:
+      hero-wind calc(var(--turn) * 2 / 3) cubic-bezier(0.33, 0, 0.67, 0.33) var(--at) backwards,
+      hero-turn var(--turn) linear calc(var(--at) + var(--turn) * 2 / 3) infinite;
   }
-  @keyframes drift {
-    0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(8px); }
+  .hero-sway { animation: hero-sway 5s ease-in-out var(--at) infinite alternate; }
+  .hero-cloud { animation: hero-cloud 80s linear var(--at) infinite; }
+  .hero-shine { animation: hero-shine 7s ease-in-out 2.4s infinite backwards; }
+  .hero-window { animation: hero-window 1.2s ease-out 3s backwards; }
+  .hero-power {
+    animation:
+      hero-power 2.6s linear infinite,
+      hero-appear 0.5s ease-out 1.6s backwards;
   }
-  @keyframes pulse-ring {
-    0% { transform: scale(0.8); opacity: 0.6; }
-    100% { transform: scale(2.4); opacity: 0; }
-  }
-  @keyframes sun-rays {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @keyframes turbine {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
+  .hero-pause:checked ~ svg * { animation-play-state: paused; }
 
-  .anim-float { animation: float-y 6s ease-in-out infinite; }
-  .anim-float-slow { animation: float-y 9s ease-in-out infinite; }
-  .anim-drift { animation: drift 5s ease-in-out infinite; }
-  .anim-pulse-ring { animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; transform-origin: center; }
-  .anim-sun-rays { animation: sun-rays 40s linear infinite; transform-origin: center; }
-  .anim-turbine { animation: turbine 2.5s linear infinite; transform-origin: center; }
-  .anim-turbine-slow { animation: turbine 4.5s linear infinite; transform-origin: center; }
+  /* Text of the hero, one line after the other. --i is the position. */
+  .rise { animation: rise 0.6s cubic-bezier(0.25, 1, 0.5, 1) calc(var(--i, 0) * 80ms) backwards; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .anim-float,
-    .anim-float-slow,
-    .anim-drift,
-    .anim-pulse-ring,
-    .anim-sun-rays,
-    .anim-turbine,
-    .anim-turbine-slow {
-      animation: none !important;
+  /* Digits roll to their value. */
+  .digit > span { animation: digit 1.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.4s + var(--i) * 45ms) backwards; }
+
+  /* Sections come in with the scroll position. Browsers without this function show them immediately. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 8%) entry calc(60% + var(--i, 0) * 8%);
+    }
+    .step-line {
+      animation: step-line linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 32%;
     }
   }
 }
+.hero-power {
+  stroke-dasharray: 5 20;
+}
+.step-line {
+  transform-origin: top;
+}
+/* Two sets of 0 to 9: the first set is for the roll, and the second set has the value. */
+.digit {
+  display: inline-block;
+  height: 1.3333em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.digit > span {
+  display: block;
+  white-space: pre;
+  transform: translateY(calc((var(--d) + 10) * -5%));
+}
+@keyframes hero-sunrise { from { transform: translateY(260px); opacity: 0; } }
+@keyframes hero-glow { from { opacity: 0.55; } }
+@keyframes hero-turn { to { transform: rotate(360deg); } }
+@keyframes hero-wind { from { transform: rotate(-120deg); } }
+@keyframes hero-grow { from { transform: scaleY(0); } }
+@keyframes hero-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes hero-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+@keyframes hero-cloud {
+  0% { transform: translateX(660px); opacity: 0; }
+  8%, 90% { opacity: 1; }
+  100% { transform: translateX(-90px); opacity: 0; }
+}
+@keyframes hero-shine { 0%, 55% { transform: translateX(0); } 85%, 100% { transform: translateX(150px); } }
+@keyframes hero-window { from { opacity: 0; } }
+@keyframes hero-power { to { stroke-dashoffset: -25; } }
+@keyframes hero-appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes digit { from { transform: translateY(0); } }
+@keyframes reveal { from { opacity: 0; translate: 0 28px; } }
+@keyframes step-line { from { transform: scaleY(0); } }
 
 /* The document viewer keeps the page behind it in its position. */
 .doc-viewer:modal {
@@ -140,6 +183,9 @@
   html[data-contrast="high"] .bg-saffron.text-white {
     background: hsl(28 100% 26%);
     border: 1px solid white;
+  }
+  html[data-contrast="high"] .hero-scene {
+    display: none;
   }
   html[data-contrast="high"] main a:not([class*="bg-"], [class*="border"]) {
     text-decoration: underline;

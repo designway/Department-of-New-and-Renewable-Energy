@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, BatteryCharging, FileText, Leaf, Lightbulb, ShieldCheck, Sun, Wind, Zap } from "lucide-react";
 import { useT } from "@/components/lang-provider";
@@ -16,8 +17,51 @@ const categoryIcon: Record<string, React.ReactNode> = {
   "Energy Efficiency": <Lightbulb className="h-5 w-5" />,
 };
 
+const digits = [..."01234567890123456789"].join("\n");
+
+/** Screen readers get the plain text. The digits roll for the eye only. */
+function RollingNumber({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {[...text].map((c, i) =>
+          /\d/.test(c) ? (
+            <span key={i} className="digit" style={{ "--d": c, "--i": i } as React.CSSProperties}><span>{digits}</span></span>
+          ) : (
+            c
+          )
+        )}
+      </span>
+    </>
+  );
+}
+
 export function StatsBar() {
   const t = useT();
+  const section = useRef<HTMLElement>(null);
+
+  // On a phone the numbers are below the screen, so they wait until the visitor sees them.
+  useEffect(() => {
+    const el = section.current;
+    if (!el || el.getBoundingClientRect().bottom <= window.innerHeight) return;
+    const roll = el.getAnimations({ subtree: true });
+    for (const a of roll) {
+      a.pause();
+      a.currentTime = 0;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        roll.forEach((a) => a.play());
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const schemes = useSchemes();
   const stats = {
     schemes: schemes.filter((s) => s.status === "Active").length,
@@ -26,11 +70,11 @@ export function StatsBar() {
     capacity: "150+ MW",
   };
   return (
-      <section className="border-b">
+      <section ref={section} className="border-b">
         <div className="container py-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { label: "Active Schemes", value: stats.schemes, icon: <FileText className="h-5 w-5" /> },
+              { label: "Active Schemes", value: String(stats.schemes), icon: <FileText className="h-5 w-5" /> },
               { label: "Beneficiaries", value: stats.beneficiaries.toLocaleString("en-IN"), icon: <ShieldCheck className="h-5 w-5" /> },
               { label: "Subsidy Disbursed", value: formatCurrency(stats.disbursed), icon: <Zap className="h-5 w-5" /> },
               { label: "RE Capacity Installed", value: stats.capacity, icon: <BarChart3 className="h-5 w-5" /> },
@@ -41,7 +85,7 @@ export function StatsBar() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs text-muted-foreground uppercase tracking-wide">{t(s.label)}</div>
-                  <div className="text-2xl font-semibold tabular-nums">{s.value}</div>
+                  <div className="text-2xl font-semibold tabular-nums"><RollingNumber text={s.value} /></div>
                 </div>
               </div>
             ))}
@@ -67,8 +111,12 @@ export function FeaturedSchemes() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {featured.map((scheme) => (
-            <Card key={scheme.id} className="flex flex-col hover:shadow-md transition-shadow">
+          {featured.map((scheme, i) => (
+            <Card
+              key={scheme.id}
+              style={{ "--i": i } as React.CSSProperties}
+              className="reveal flex flex-col transition hover:shadow-md motion-safe:hover:-translate-y-1"
+            >
               <CardHeader>
                 <div className="flex items-center justify-between mb-2">
                   <div className="h-10 w-10 rounded-md bg-primary/10 text-primary flex items-center justify-center">

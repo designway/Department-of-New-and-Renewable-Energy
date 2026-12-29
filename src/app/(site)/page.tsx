@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { HeroAnimations } from "@/components/hero-animations";
+import { HeroScene } from "@/components/hero-scene";
 import { DocActions } from "@/components/doc-actions";
 import { notifications } from "@/lib/mock-data";
 import { getI18n } from "@/lib/i18n-server";
@@ -27,22 +27,22 @@ export default async function Home() {
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         </div>
-        <HeroAnimations />
-        <div className="container relative py-12 md:py-16 xl:py-20">
-          <div className="max-w-3xl">
-            <Badge variant="warning" className="bg-saffron text-white border-0 mb-4">
+        <div className="container relative z-10 pt-12 pb-4 md:pt-16 xl:py-24">
+          {/* The text stays clear of the scene, also with the largest text size. */}
+          <div className="max-w-3xl xl:max-w-[min(48rem,62%)]">
+            <Badge variant="warning" className="rise bg-saffron text-white border-0 mb-4">
               {t("Integrated Web Portal • Prototype")}
             </Badge>
-            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
+            <h1 className="rise text-3xl md:text-5xl font-bold leading-tight mb-4">
               {t("Powering Goa's clean energy future — one application at a time.")}
             </h1>
-            <p className="text-base md:text-lg text-white/90 mb-6 max-w-2xl">
+            <p className="rise [--i:1] text-base md:text-lg text-white/90 mb-6 max-w-2xl">
               {t("A single-window platform for citizens, institutions, and officers to access renewable energy schemes, apply for subsidies, and track disbursements transparently.")}
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="saffron">
+            <div className="rise [--i:2] flex flex-wrap gap-3">
+              <Button asChild size="lg" variant="saffron" className="group">
                 <Link href="/schemes">
-                  {t("Browse Schemes")} <ArrowRight className="h-4 w-4" />
+                  {t("Browse Schemes")} <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="bg-white/10 text-white border-white/30 hover:bg-white/20 hover:text-white">
@@ -51,6 +51,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
+        <HeroScene pauseLabel={t("Pause the animation")} />
       </section>
 
       <StatsBar />
@@ -58,7 +59,7 @@ export default async function Home() {
 
       {/* Single Window Clearance */}
       <section className="container pb-16">
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+        <div className="reveal rounded-xl border border-primary/30 bg-primary/5 p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
           <div className="flex-1">
             <h2 className="text-2xl font-semibold tracking-tight">{t("Single Window Clearance")}</h2>
             <p className="text-muted-foreground mt-1 max-w-2xl">
@@ -91,7 +92,7 @@ export default async function Home() {
             </div>
             <div className="space-y-3">
               {latestNews.map((n) => (
-                <Card key={n.id} className="hover:shadow-sm transition-shadow">
+                <Card key={n.id} className="reveal hover:shadow-sm transition-shadow">
                   <CardContent className="p-4 flex flex-wrap items-start gap-x-4 gap-y-2">
                     <div className="hidden sm:block text-center w-14 shrink-0 pt-1">
                       <div className="text-xs text-muted-foreground">
@@ -124,8 +125,9 @@ export default async function Home() {
                 { n: "2", t: "Register / log in", d: "Use Aadhaar or email to log in to the citizen portal." },
                 { n: "3", t: "Submit application", d: "Fill the form, upload documents, and submit online." },
                 { n: "4", t: "Track & receive", d: "Track status in real time. Subsidy is disbursed via DBT on sanction." },
-              ].map((s) => (
-                <li key={s.n} className="flex gap-4">
+              ].map((s, i, all) => (
+                <li key={s.n} className="relative flex gap-4">
+                  {i < all.length - 1 && <span className="step-line absolute left-[1.0625rem] top-10 -bottom-4 w-0.5 rounded bg-primary/35" />}
                   <div className="h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold shrink-0">
                     {s.n}
                   </div>
@@ -142,7 +144,7 @@ export default async function Home() {
 
       {/* CTA */}
       <section className="container py-16">
-        <div className="rounded-xl border bg-card p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center gap-6">
+        <div className="reveal rounded-xl border bg-card p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center gap-6">
           <div className="flex-1">
             <h3 className="text-2xl font-semibold mb-2">{t("Ready to switch to renewable energy?")}</h3>
             <p className="text-muted-foreground">
