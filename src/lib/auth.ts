@@ -1,30 +1,28 @@
 import { cookies } from "next/headers";
-import { type Role, users } from "./mock-data";
+import type { Role } from "./mock-data";
+import { USER_COOKIE, findUser } from "./session";
 
-const ROLE_COOKIE = "dnre_role";
-const USER_COOKIE = "dnre_user_id";
+/** Page to open after sign-in. Only portal pages are allowed, so a link cannot send the user to another site. */
+export const portalNext = (next?: unknown) =>
+  typeof next === "string" && next.startsWith("/portal/") ? next : "/portal/dashboard";
 
+/** The role always comes from the user record, so the two cannot disagree. */
 export async function getSession() {
-  const store = await cookies();
-  const role = (store.get(ROLE_COOKIE)?.value ?? null) as Role | null;
-  const userId = store.get(USER_COOKIE)?.value ?? null;
-  const user = userId ? users.find((u) => u.id === userId) : null;
-  return { role, user };
+  const user = findUser((await cookies()).get(USER_COOKIE)?.value);
+  return { role: user?.role ?? null, user };
 }
 
+const demoUser: Record<Role, string> = {
+  applicant: "usr-101",
+  officer: "usr-201",
+  admin: "usr-301",
+  installer: "usr-401",
+};
+
 export async function signIn(role: Role) {
-  const store = await cookies();
-  const defaults: Record<Role, string> = {
-    applicant: "usr-101",
-    officer: "usr-201",
-    admin: "usr-301",
-  };
-  store.set(ROLE_COOKIE, role, { path: "/", httpOnly: false, sameSite: "lax" });
-  store.set(USER_COOKIE, defaults[role], { path: "/", httpOnly: false, sameSite: "lax" });
+  (await cookies()).set(USER_COOKIE, demoUser[role], { path: "/", httpOnly: true, sameSite: "lax" });
 }
 
 export async function signOut() {
-  const store = await cookies();
-  store.delete(ROLE_COOKIE);
-  store.delete(USER_COOKIE);
+  (await cookies()).delete(USER_COOKIE);
 }

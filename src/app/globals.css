@@ -22,6 +22,8 @@
     --input: 214 32% 91%;
     --ring: 214 84% 30%;
     --radius: 0.5rem;
+    --saffron: 28 94% 52%;
+    --emerald: 152 60% 36%;
   }
 
   * {
@@ -30,6 +32,11 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-wrap: break-word;
+  }
+  /* Large text must not make a grid wider than a phone. */
+  .grid > * {
+    min-width: 0;
   }
   html {
     scroll-behavior: smooth;
@@ -83,5 +90,62 @@
     .anim-turbine-slow {
       animation: none !important;
     }
+  }
+}
+
+/* The document viewer keeps the page behind it in its position. */
+.doc-viewer:modal {
+  overscroll-behavior: contain;
+}
+.doc-viewer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* High contrast: white and yellow on black. Printed pages keep the normal colors. */
+@media screen {
+  html[data-contrast="high"] {
+    color-scheme: dark;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 0%;
+    --card-foreground: 0 0% 100%;
+    --primary: 54 100% 55%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 88%;
+    --accent: 0 0% 22%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 76%;
+    --destructive-foreground: 0 0% 0%;
+    --border: 0 0% 70%;
+    --input: 0 0% 85%;
+    --ring: 54 100% 55%;
+    --saffron: 34 100% 62%;
+    --emerald: 140 70% 62%;
+  }
+  html[data-contrast="high"] .gov-gradient,
+  html[data-contrast="high"] .bg-white {
+    background: black;
+    border-bottom: 1px solid white;
+  }
+  /* White text needs a dark color behind it. */
+  html[data-contrast="high"] .bg-emerald.text-white {
+    background: hsl(152 100% 20%);
+    border: 1px solid white;
+  }
+  html[data-contrast="high"] .bg-saffron.text-white {
+    background: hsl(28 100% 26%);
+    border: 1px solid white;
+  }
+  html[data-contrast="high"] main a:not([class*="bg-"], [class*="border"]) {
+    text-decoration: underline;
+  }
+  html[data-contrast="high"] img[src*="emblem"] {
+    background: white;
+    border-radius: 4px;
   }
 }

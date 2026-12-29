@@ -17,10 +17,10 @@ export function StatCard({
   return (
     <Card className={cn("", className)}>
       <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
-            <div className="text-2xl md:text-3xl font-semibold tabular-nums mt-1">{value}</div>
+            <div className="text-2xl font-semibold tabular-nums mt-1 break-words">{value}</div>
             {trend && (
               <div className={cn("text-xs mt-1", trend.positive ? "text-emerald" : "text-destructive")}>
                 {trend.value}

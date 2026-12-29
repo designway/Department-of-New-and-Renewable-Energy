@@ -1,4 +1,4 @@
-export type Role = "applicant" | "officer" | "admin";
+export type Role = "applicant" | "officer" | "admin" | "installer";
 
 export type User = {
   id: string;
@@ -23,6 +23,8 @@ export type Scheme = {
   status: "Active" | "Upcoming" | "Closed";
   beneficiaries: number;
   totalDisbursed: number;
+  /** Changes in the scheme editor. */
+  log?: { at: string; actor: string; action: string }[];
 };
 
 export type ApplicationStatus =
@@ -53,10 +55,16 @@ export type Application = {
   status: ApplicationStatus;
   amount: number;
   location: string;
+  taluka: string;
   capacity?: string;
-  documents: { name: string; verified: boolean }[];
+  /** Other answers from the form. */
+  details?: Record<string, string>;
+  /** `file` is the path of the upload. The sample applications have no file. */
+  documents: { name: string; verified: boolean; file?: string }[];
   workflow: WorkflowStep[];
   sanctionNo?: string;
+  /** Remarks that the officer saved before the decision. The applicant does not see them. */
+  officerNote?: string;
 };
 
 export type Notification = {
@@ -65,7 +73,6 @@ export type Notification = {
   date: string;
   type: "Circular" | "Notification" | "Tender" | "Press Release";
   summary: string;
-  fileSize?: string;
 };
 
 export type Faq = {
@@ -253,9 +260,15 @@ export const users: User[] = [
   },
   {
     id: "usr-301",
-    name: "Dr. Prakash Velip",
-    email: "dir-nre.goa@gov.in",
+    name: "Director DNRE",
+    email: "director@example.com",
     role: "admin",
+  },
+  {
+    id: "usr-401",
+    name: "Sanjay Prabhu",
+    email: "sanjay.prabhu@example.com",
+    role: "installer",
   },
 ];
 
@@ -269,7 +282,8 @@ export const applications: Application[] = [
     submittedOn: "2026-03-18",
     status: "Sanctioned",
     amount: 78000,
-    location: "Porvorim, North Goa",
+    location: "Porvorim",
+    taluka: "Bardez",
     capacity: "5 kW",
     documents: [
       { name: "Electricity bill.pdf", verified: true },
@@ -298,6 +312,7 @@ export const applications: Application[] = [
     status: "Under Verification",
     amount: 250000,
     location: "Panaji",
+    taluka: "Tiswadi",
     capacity: "4 charging points (22 kW each)",
     documents: [
       { name: "Business registration.pdf", verified: true },
@@ -324,7 +339,8 @@ export const applications: Application[] = [
     submittedOn: "2026-04-15",
     status: "Submitted",
     amount: 180000,
-    location: "Quepem, South Goa",
+    location: "Quepem",
+    taluka: "Quepem",
     capacity: "5 HP AC pump",
     documents: [
       { name: "Farmer ID.pdf", verified: false },
@@ -341,6 +357,33 @@ export const applications: Application[] = [
     ],
   },
   {
+    id: "APP-2025-0588",
+    schemeId: "sch-001",
+    schemeName: "Rooftop Solar Subsidy for Residential Consumers",
+    applicantId: "usr-102",
+    applicantName: "Shilpa Kamat",
+    submittedOn: "2026-04-08",
+    status: "Scrutiny",
+    amount: 78000,
+    location: "Fatorda, Margao",
+    taluka: "Salcete",
+    capacity: "4 kW",
+    documents: [
+      { name: "Electricity bill.pdf", verified: true },
+      { name: "Aadhaar.pdf", verified: true },
+      { name: "Ownership proof.pdf", verified: true },
+      { name: "Vendor quotation.pdf", verified: true },
+    ],
+    workflow: [
+      { stage: "Submitted", actor: "Shilpa Kamat", status: "approved", date: "2026-04-08" },
+      { stage: "Document Verification", actor: "Nandini Shetye", status: "approved", date: "2026-04-12" },
+      { stage: "Site Inspection", actor: "Field Officer", status: "in_progress" },
+      { stage: "Scrutiny", actor: "Ramakant Desai", status: "pending" },
+      { stage: "Sanction", actor: "Director DNRE", status: "pending" },
+      { stage: "Disbursement", actor: "PFMS", status: "pending" },
+    ],
+  },
+  {
     id: "APP-2025-0622",
     schemeId: "sch-002",
     schemeName: "Solar Water Heater Subsidy Scheme",
@@ -350,6 +393,7 @@ export const applications: Application[] = [
     status: "Rejected",
     amount: 10000,
     location: "Margao",
+    taluka: "Salcete",
     documents: [
       { name: "Aadhaar.pdf", verified: true },
       { name: "Purchase invoice.pdf", verified: false },
@@ -369,6 +413,7 @@ export const applications: Application[] = [
     status: "Disbursed",
     amount: 58500,
     location: "Mapusa",
+    taluka: "Bardez",
     capacity: "3 kW",
     documents: [
       { name: "Electricity bill.pdf", verified: true },
@@ -395,7 +440,6 @@ export const notifications: Notification[] = [
     type: "Circular",
     summary:
       "Revised CFA rates and simplified document requirements issued under the Rooftop Solar Programme Phase-II.",
-    fileSize: "412 KB",
   },
   {
     id: "notif-002",
@@ -404,7 +448,6 @@ export const notifications: Notification[] = [
     type: "Tender",
     summary:
       "The Department invites sealed bids for empanelment of solar PV installers. Last date for submission: 15 May 2026.",
-    fileSize: "1.2 MB",
   },
   {
     id: "notif-003",
@@ -421,7 +464,6 @@ export const notifications: Notification[] = [
     type: "Notification",
     summary:
       "Constitution of state-level implementation committee for Goa EV Policy 2021.",
-    fileSize: "186 KB",
   },
   {
     id: "notif-005",
@@ -430,7 +472,6 @@ export const notifications: Notification[] = [
     type: "Circular",
     summary:
       "Deadline for submission of pending subsidy claims extended to 30 June 2026.",
-    fileSize: "98 KB",
   },
   {
     id: "notif-006",
@@ -439,7 +480,6 @@ export const notifications: Notification[] = [
     type: "Tender",
     summary:
       "Supply, installation, and 5-year maintenance of smart LED streetlights in select panchayats.",
-    fileSize: "2.8 MB",
   },
 ];
 
@@ -462,7 +502,7 @@ export const faqs: Faq[] = [
   {
     category: "Application",
     q: "Can I save a draft and submit later?",
-    a: "Yes. The portal auto-saves your application as a draft. You can return anytime to complete and submit.",
+    a: "Yes. The form saves your draft at each step, and you can also select “Save as draft”. Open “My Applications” to continue the draft.",
   },
   {
     category: "Disbursement",
@@ -488,42 +528,4 @@ export const faqs: Faq[] = [
 
 export function getScheme(slug: string) {
   return schemes.find((s) => s.slug === slug);
-}
-
-export function getApplication(id: string) {
-  return applications.find((a) => a.id === id);
-}
-
-export function getUser(id: string) {
-  return users.find((u) => u.id === id);
-}
-
-export function statsForRole(role: Role, userId?: string) {
-  if (role === "applicant" && userId) {
-    const mine = applications.filter((a) => a.applicantId === userId);
-    return {
-      total: mine.length,
-      pending: mine.filter((a) => !["Disbursed", "Rejected"].includes(a.status)).length,
-      approved: mine.filter((a) => ["Sanctioned", "Disbursed"].includes(a.status)).length,
-      totalAmount: mine
-        .filter((a) => ["Sanctioned", "Disbursed"].includes(a.status))
-        .reduce((sum, a) => sum + a.amount, 0),
-    };
-  }
-  if (role === "officer") {
-    return {
-      queue: applications.filter((a) =>
-        ["Submitted", "Under Verification", "Scrutiny"].includes(a.status)
-      ).length,
-      approvedToday: 3,
-      flagged: 1,
-      overdue: 2,
-    };
-  }
-  return {
-    totalApplications: applications.length,
-    activeSchemes: schemes.filter((s) => s.status === "Active").length,
-    totalDisbursed: schemes.reduce((s, x) => s + x.totalDisbursed, 0),
-    beneficiaries: schemes.reduce((s, x) => s + x.beneficiaries, 0),
-  };
 }

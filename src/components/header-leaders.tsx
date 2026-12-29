@@ -1,3 +1,4 @@
+import { getI18n } from "@/lib/i18n-server";
 import { cn } from "@/lib/utils";
 
 type Leader = {
@@ -19,7 +20,8 @@ const leaders: Leader[] = [
   },
 ];
 
-export function HeaderLeaders({ className }: { className?: string }) {
+export async function HeaderLeaders({ className }: { className?: string }) {
+  const { t } = await getI18n();
   return (
     <div className={cn("hidden lg:flex items-center gap-5", className)}>
       {leaders.map((l, i) => (
@@ -27,13 +29,13 @@ export function HeaderLeaders({ className }: { className?: string }) {
           {i > 0 && <div className="h-10 w-px bg-border -ml-2" aria-hidden />}
           <div
             role="img"
-            aria-label={l.name}
+            aria-label={t(l.name)}
             className="h-12 w-12 rounded-full bg-muted bg-center bg-cover ring-2 ring-primary/10 shadow-sm shrink-0"
             style={{ backgroundImage: `url(${l.imageSrc})` }}
           />
           <div className="leading-tight">
-            <div className="text-[11px] text-muted-foreground uppercase tracking-wider">{l.title}</div>
-            <div className="text-sm font-semibold">{l.name}</div>
+            <div className="text-[11px] text-muted-foreground uppercase tracking-wider">{t(l.title)}</div>
+            <div className="text-sm font-semibold">{t(l.name)}</div>
           </div>
         </div>
       ))}

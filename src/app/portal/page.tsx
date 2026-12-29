@@ -5,18 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Emblem } from "@/components/emblem";
-import { User, Shield, Briefcase, ArrowRight, Info } from "lucide-react";
-import { getSession } from "@/lib/auth";
+import { User, Shield, Briefcase, HardHat, ArrowRight, Info } from "lucide-react";
+import { getSession, portalNext } from "@/lib/auth";
 import { signInAs } from "./actions";
 
 export const metadata = { title: "Portal Login" };
 
-export default async function PortalLoginPage() {
+export default async function PortalLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const next = portalNext((await searchParams).next);
   const { role } = await getSession();
-  if (role) redirect("/portal/dashboard");
+  if (role) redirect(next);
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/30">
+    <div lang="en" className="min-h-screen flex flex-col bg-muted/30">
       <header className="border-b bg-background">
         <div className="container h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 md:gap-3 min-w-0">
@@ -65,7 +70,7 @@ export default async function PortalLoginPage() {
                 </label>
                 <a href="#" className="text-primary hover:underline">Forgot password?</a>
               </div>
-              <Button size="lg" className="w-full" disabled>
+              <Button size="lg" className="w-full h-auto min-h-11 whitespace-normal" disabled>
                 Sign in (disabled in demo)
               </Button>
               <div className="text-center text-sm text-muted-foreground">
@@ -88,7 +93,7 @@ export default async function PortalLoginPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <form action={async () => { "use server"; await signInAs("applicant"); }}>
+              <form action={async () => { "use server"; await signInAs("applicant", next); }}>
                 <button type="submit" className="w-full text-left">
                   <RoleCard
                     icon={<User className="h-5 w-5" />}
@@ -97,7 +102,7 @@ export default async function PortalLoginPage() {
                   />
                 </button>
               </form>
-              <form action={async () => { "use server"; await signInAs("officer"); }}>
+              <form action={async () => { "use server"; await signInAs("officer", next); }}>
                 <button type="submit" className="w-full text-left">
                   <RoleCard
                     icon={<Briefcase className="h-5 w-5" />}
@@ -106,7 +111,16 @@ export default async function PortalLoginPage() {
                   />
                 </button>
               </form>
-              <form action={async () => { "use server"; await signInAs("admin"); }}>
+              <form action={async () => { "use server"; await signInAs("installer", next); }}>
+                <button type="submit" className="w-full text-left">
+                  <RoleCard
+                    icon={<HardHat className="h-5 w-5" />}
+                    title="Empanelled Installer / Inspector"
+                    desc="Send site inspection reports, keep the empanelment current."
+                  />
+                </button>
+              </form>
+              <form action={async () => { "use server"; await signInAs("admin", next); }}>
                 <button type="submit" className="w-full text-left">
                   <RoleCard
                     icon={<Shield className="h-5 w-5" />}

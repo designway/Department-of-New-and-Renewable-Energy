@@ -17,10 +17,10 @@ export function PortalTopbar({ user }: { user: User }) {
     .toUpperCase();
 
   const mobileItems = portalNavs[user.role];
-  const portalLabel = user.role === "applicant" ? "Citizen Portal" : "Department Portal";
+  const portalLabel = { applicant: "Citizen Portal", installer: "Installer Portal", officer: "Department Portal", admin: "Department Portal" }[user.role];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="print:hidden sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container flex h-16 md:h-20 items-center gap-3 md:gap-4">
         <Link href="/" className="flex items-center gap-2 md:gap-3 min-w-0">
           <Emblem className="h-10 w-10 md:h-12 md:w-12 shrink-0" />

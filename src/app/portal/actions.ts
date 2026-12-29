@@ -1,12 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { signIn, signOut } from "@/lib/auth";
+import { portalNext, signIn, signOut } from "@/lib/auth";
 import { type Role } from "@/lib/mock-data";
 
-export async function signInAs(role: Role) {
+export async function signInAs(role: Role, next?: string) {
   await signIn(role);
-  redirect("/portal/dashboard");
+  redirect(portalNext(next));
 }
 
 export async function signOutAction() {

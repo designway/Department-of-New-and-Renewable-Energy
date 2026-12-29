@@ -1,11 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { ListFilter } from "@/components/list-filter";
+import { matches, param, type SearchParams } from "@/lib/search";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { users } from "@/lib/mock-data";
-import { Plus, Search, MoreHorizontal } from "lucide-react";
+import { Plus, MoreHorizontal } from "lucide-react";
 
 export const metadata = { title: "Users (Admin)" };
 
@@ -13,9 +14,12 @@ const roleVariant = {
   applicant: "secondary",
   officer: "warning",
   admin: "default",
+  installer: "muted",
 } as const;
 
-export default function AdminUsersPage() {
+export default async function AdminUsersPage({ searchParams }: { searchParams: SearchParams }) {
+  const q = param((await searchParams).q);
+  const list = users.filter((u) => matches(q, u.id, u.name, u.email, u.role));
   return (
     <>
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -26,15 +30,13 @@ export default function AdminUsersPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search users..." className="pl-9 w-64" />
-          </div>
           <Button>
             <Plus className="h-4 w-4" /> Add user
           </Button>
         </div>
       </div>
+
+      <ListFilter action="/portal/admin/users" query={q} hint="Name, email, ID or role" count={list.length} />
 
       <Card>
         <CardHeader>
@@ -54,7 +56,7 @@ export default function AdminUsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((u) => {
+              {list.map((u) => {
                 const initials = u.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
                 return (
                   <TableRow key={u.id}>

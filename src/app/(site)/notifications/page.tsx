@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { notifications } from "@/lib/mock-data";
-import { formatDate } from "@/lib/utils";
-import { Download, Calendar, Filter } from "lucide-react";
+import { notifications, type Notification } from "@/lib/mock-data";
+import { ListFilter } from "@/components/list-filter";
+import { matches, param, type SearchParams } from "@/lib/search";
+import { DocActions } from "@/components/doc-actions";
+import { notificationPdf } from "@/lib/documents";
+import { makePdf } from "@/lib/pdf";
+import { Calendar } from "lucide-react";
+import { getI18n } from "@/lib/i18n-server";
 
-export const metadata = { title: "Notifications & Circulars" };
+export const generateMetadata = async () => ({ title: (await getI18n()).t("Notifications & Circulars") });
 
 const typeVariant = {
   Circular: "default",
@@ -14,62 +19,75 @@ const typeVariant = {
   "Press Release": "success",
 } as const;
 
-export default function NotificationsPage() {
+const pdfSize = (n: Notification) => Math.ceil(makePdf(notificationPdf(n)).length / 1024);
+
+export default async function NotificationsPage({ searchParams }: { searchParams: SearchParams }) {
+  const { t, date, month } = await getI18n();
+  const params = await searchParams;
+  const [q, type, year] = [param(params.q), param(params.type), param(params.year)];
+  const list = notifications
+    .filter(
+      (n) =>
+        (!type || n.type === type) &&
+        (!year || n.date.startsWith(year)) &&
+        matches(q, n.title, t(n.title), n.summary, t(n.summary))
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+
   return (
     <>
       <section className="border-b bg-muted/30">
         <div className="container py-12">
           <div className="text-xs text-muted-foreground mb-2">
-            <Link href="/" className="hover:underline">Home</Link> / Notifications
+            <Link href="/" className="hover:underline">{t("Home")}</Link> / {t("Notifications")}
           </div>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Notifications & Circulars</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">{t("Notifications & Circulars")}</h1>
           <p className="text-muted-foreground mt-3 max-w-3xl">
-            Official notifications, circulars, tenders, and press releases issued by the Department.
+            {t("Official notifications, circulars, tenders, and press releases issued by the Department.")}
           </p>
         </div>
       </section>
 
       <section className="container py-10">
-        <div className="flex flex-wrap gap-2 mb-6 items-center">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          {["All", "Circular", "Notification", "Tender", "Press Release"].map((t) => (
-            <Badge key={t} variant={t === "All" ? "default" : "outline"} className="cursor-pointer px-3 py-1">
-              {t}
-            </Badge>
-          ))}
-        </div>
+        <ListFilter
+          t={t}
+          action="/notifications"
+          query={q}
+          hint={t("Title or subject")}
+          count={list.length}
+          filters={[
+            { name: "type", label: t("Type"), value: type, options: Object.keys(typeVariant) },
+            { name: "year", label: t("Year"), value: year, options: [...new Set(notifications.map((n) => n.date.slice(0, 4)))] },
+          ]}
+        />
 
         <div className="space-y-3">
-          {notifications.map((n) => (
+          {list.map((n) => (
             <Card key={n.id} className="hover:shadow-sm transition-shadow">
-              <CardContent className="p-5 flex items-start gap-4">
+              <CardContent className="p-5 flex flex-wrap items-start gap-x-4 gap-y-3">
                 <div className="hidden sm:block text-center w-14 shrink-0 pt-1">
                   <div className="text-xs text-muted-foreground">
-                    {new Date(n.date).toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}
+                    {month(n.date)}
                   </div>
                   <div className="text-xl font-semibold tabular-nums leading-none">
                     {new Date(n.date).getDate()}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">{new Date(n.date).getFullYear()}</div>
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 basis-60 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant={typeVariant[n.type]}>{n.type}</Badge>
+                    <Badge variant={typeVariant[n.type]}>{t(n.type)}</Badge>
                     <span className="text-xs text-muted-foreground sm:hidden flex items-center gap-1">
-                      <Calendar className="h-3 w-3" /> {formatDate(n.date)}
+                      <Calendar className="h-3 w-3" /> {date(n.date)}
                     </span>
                   </div>
-                  <div className="font-medium leading-snug mb-1">{n.title}</div>
-                  <p className="text-sm text-muted-foreground">{n.summary}</p>
+                  <div className="font-medium leading-snug mb-1">{t(n.title)}</div>
+                  <p className="text-sm text-muted-foreground">{t(n.summary)}</p>
                 </div>
-                {n.fileSize && (
-                  <div className="shrink-0 text-right">
-                    <button className="inline-flex items-center gap-2 h-9 px-3 rounded-md text-sm hover:bg-accent border">
-                      <Download className="h-4 w-4" /> PDF
-                    </button>
-                    <div className="text-xs text-muted-foreground mt-1">{n.fileSize}</div>
-                  </div>
-                )}
+                <div className="shrink-0">
+                  <DocActions name={t(n.title)} url={`/notifications/${n.id}/pdf`} />
+                  <div className="text-xs text-muted-foreground mt-1">PDF, {pdfSize(n)} KB</div>
+                </div>
               </CardContent>
             </Card>
           ))}

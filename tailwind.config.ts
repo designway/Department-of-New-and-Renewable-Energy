@@ -40,8 +40,8 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        saffron: "hsl(28 94% 52%)",
-        emerald: "hsl(152 60% 36%)",
+        saffron: "hsl(var(--saffron))",
+        emerald: "hsl(var(--emerald))",
         gov: "hsl(214 84% 30%)",
       },
       borderRadius: {
